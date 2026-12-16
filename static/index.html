@@ -93,6 +93,7 @@
 
   .status { text-wrap: pretty; min-height: 1.5em; margin: 0 0 14px; font-weight: 700; font-size: 1.15rem; }
   .status.err { color: var(--red-ink); }
+  @media (max-width: 700px) { .status { min-height: 3em; } }  /* two lines reserved: no jump when the status text grows */
   .manifest { color: var(--muted); }
   .manifest b { color: var(--ink); font-weight: 800; }
 
@@ -163,7 +164,7 @@
     border: 3px solid transparent; border-image: repeating-linear-gradient(135deg, var(--air-red) 0 5px, var(--paper) 5px 8px, var(--air-blue) 8px 13px, var(--paper) 13px 16px) 3;
     box-shadow: 0 2px 6px rgba(20, 33, 61, .3); }
   .burst { position: fixed; inset: 0; pointer-events: none; z-index: 60; overflow: hidden; }
-  .burst i { position: absolute; display: block; }
+  .burst i { position: absolute; display: block; box-shadow: 0 1px 2px rgba(20, 33, 61, .25); }
 
   @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after { animation: none !important; transition: none !important; }
@@ -377,6 +378,16 @@ const stamp = (i) => `<span class="stamp-post" aria-hidden="true"><svg viewBox="
 const wait = (ms) => new Promise(r => setTimeout(r, ms));
 let sortRun = 0;
 
+// Wait until a smooth scroll has stopped, so every rect we measure afterwards is final.
+async function settleScroll() {
+  let last = -1, still = 0; const t0 = performance.now();
+  while (still < 4 && performance.now() - t0 < 1500) {
+    await new Promise(requestAnimationFrame);
+    if (scrollY === last) still++; else { still = 0; last = scrollY; }
+  }
+}
+const onScreen = (r) => r.bottom > 0 && r.top < innerHeight;
+
 async function playSort(summary) {
   const id = ++sortRun, reduce = REDUCE.matches;
   const slips = [...document.querySelectorAll("#bars .slip")];
@@ -386,22 +397,28 @@ async function playSort(summary) {
   counts.forEach(n => n.textContent = "0");
   [...slips, ...dockets].forEach(el => el.style.opacity = "0");
 
-  const frame = $("bars").getBoundingClientRect();
-  if (frame.top < 0 || frame.bottom > innerHeight) {
-    $("bars").scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "center" });
-    await wait(reduce ? 0 : 450);
+  // Letters fly across the screen only when the whole frame fits on it (desktop). On a phone the
+  // frame is taller than the screen, so letters drop into their cubbies in place instead.
+  const fits = $("bars").getBoundingClientRect().height < innerHeight * .85;
+  const anchor = fits ? $("bars") : $("status");
+  const a = anchor.getBoundingClientRect();
+  if (fits ? (a.top < 0 || a.bottom > innerHeight) : (a.top < 0 || a.top > innerHeight * .3)) {
+    anchor.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: fits ? "center" : "start" });
+    await settleScroll();
   }
+  if (id !== sortRun) return;
   const btn = $("run").getBoundingClientRect();
-  const origin = btn.bottom > 0 ? { x: btn.left + btn.width / 2, y: btn.top + btn.height / 2 } : { x: innerWidth / 2, y: -30 };
+  const flights = !reduce && fits && onScreen(btn);
+  const origin = { x: btn.left + btn.width / 2, y: btn.top + btn.height / 2 };
+  const enter = reduce ? [{ opacity: 0 }, { opacity: 1 }]
+    : flights ? [{ opacity: 0, transform: "translateY(-6px) scale(.96)" }, { opacity: 1, transform: "none" }]
+    : [{ opacity: 0, transform: "translateY(-28px) rotate(-4deg)" }, { opacity: 1, transform: "none" }];
 
-  // Letters leave the Sort button one by one and drop into their pigeonholes.
-  await Promise.all(slips.map((slip, i) => wait(i * (reduce ? 60 : 110)).then(async () => {
+  await Promise.all(slips.map((slip, i) => wait(i * (flights ? 110 : reduce ? 50 : 75)).then(async () => {
     if (id !== sortRun) return;
-    if (!reduce) await fly(origin, slip);
+    if (flights) await fly(origin, slip);
     if (id !== sortRun) return;
-    slip.animate(reduce ? [{ opacity: 0 }, { opacity: 1 }] :
-      [{ opacity: 0, transform: "translateY(-6px) scale(.96)" }, { opacity: 1, transform: "none" }],
-      { duration: 220, easing: EASE_OUT }).finished.then(() => slip.style.opacity = "");
+    slip.animate(enter, { duration: flights ? 220 : 300, easing: EASE_OUT }).finished.then(() => slip.style.opacity = "");
     const hole = slip.closest(".hole"), n = hole.querySelector(".n"), k = counts.indexOf(n);
     const landed = [...hole.querySelectorAll(".slip")].indexOf(slip) + 1, inHole = hole.querySelectorAll(".slip").length;
     n.textContent = landed === inHole ? target[k] : landed;  // the last slip settles the true count (covers "+N more")
@@ -409,19 +426,26 @@ async function playSort(summary) {
   if (id !== sortRun) return;
   counts.forEach((n, k) => n.textContent = target[k]);
 
-  // The postmark stamps down, the finale fires, and the dockets deal in.
+  // The postmark stamps down, the finale fires over whatever part of the frame is visible, the dockets deal in.
   $("s_season").textContent = summary.hours_saved_per_season.toLocaleString();
-  const ring = document.querySelector(".postmark");
-  ring.animate(reduce ? [{ opacity: .4 }, { opacity: 1 }] :
+  const mark = document.querySelector(".postmark");
+  if (onScreen(mark.getBoundingClientRect())) mark.animate(reduce ? [{ opacity: .4 }, { opacity: 1 }] :
     [{ transform: "rotate(-3deg) scale(1.3)", opacity: 0 }, { transform: "rotate(-3deg) scale(1)", opacity: 1 }],
     { duration: 260, easing: EASE_OUT });
   const held = summary.flagged_for_human;
   setStatus(`Yippee-ki-yay. ${plural(summary.letters, "letter")} sorted, ${plural(summary.items, "gift")} routed` +
     (held ? `, ${held} held for a human elf.` : "."));
-  if (!reduce) burst(frame);
-  dockets.forEach((d, i) => d.animate(reduce ? [{ opacity: 0 }, { opacity: 1 }] :
-    [{ opacity: 0, transform: "translateY(10px)" }, { opacity: 1, transform: "none" }],
-    { duration: 260, delay: i * 50, easing: EASE_OUT, fill: "backwards" }).finished.then(() => d.style.opacity = ""));
+  if (!reduce) {
+    const f = $("bars").getBoundingClientRect();
+    const top = Math.max(f.top, 0), bottom = Math.min(f.bottom, innerHeight);
+    burst(f.left + f.width / 2, top + (bottom - top) * .4);
+  }
+  let k = 0;
+  dockets.forEach(d => {
+    if (!onScreen(d.getBoundingClientRect())) { d.style.opacity = ""; return; }  // off-screen dockets just appear
+    d.animate(reduce ? [{ opacity: 0 }, { opacity: 1 }] : [{ opacity: 0, transform: "translateY(10px)" }, { opacity: 1, transform: "none" }],
+      { duration: 260, delay: k++ * 50, easing: EASE_OUT, fill: "backwards" }).finished.then(() => d.style.opacity = "");
+  });
 }
 
 function fly(from, slip) {
@@ -436,26 +460,26 @@ function fly(from, slip) {
   ], { duration: 560, easing: EASE_IN_OUT }).finished.then(() => el.remove());
 }
 
-// One burst of snow and confetti over the frame per sort.
-function burst(rect) {
+// One burst of snow and confetti per sort, sized to the screen.
+function burst(cx, cy) {
   const layer = Object.assign(document.createElement("div"), { className: "burst" });
   const colors = ["#fff", "#fff", "#c8322a", "#1e4fa3", "#2f8a57", "#f2c14e"];
-  const cx = rect.left + rect.width / 2, cy = rect.top + rect.height / 3;
-  const pieces = Array.from({ length: 44 }, (_, i) => {
+  const small = innerWidth < 700, reach = Math.min(1, innerWidth / 900);
+  const pieces = Array.from({ length: small ? 26 : 44 }, (_, i) => {
     const p = document.createElement("i"), size = 6 + (i % 4) * 2, snow = i % 3 === 0;
     Object.assign(p.style, { left: `${cx}px`, top: `${cy}px`, width: `${size}px`, height: `${snow ? size : size * .5}px`,
-      background: colors[i % colors.length], borderRadius: snow ? "50%" : "1px", boxShadow: "0 1px 2px rgba(20,33,61,.25)" });
+      background: colors[i % colors.length], borderRadius: snow ? "50%" : "1px" });
     layer.append(p);
     return p;
   });
   document.body.append(layer);
   Promise.all(pieces.map((p, i) => {
-    const angle = (i / pieces.length) * Math.PI * 2 + Math.random() * .4, dist = 140 + Math.random() * 180;
+    const angle = (i / pieces.length) * Math.PI * 2 + Math.random() * .4, dist = (140 + Math.random() * 180) * reach;
     const dx = Math.cos(angle) * dist, dy = Math.sin(angle) * dist * .7;
     return p.animate([
       { transform: "translate(-50%, -50%) rotate(0deg)", opacity: 1 },
       { transform: `translate(${dx}px, ${dy}px) rotate(${180 + i * 23}deg)`, opacity: 1, offset: .55 },
-      { transform: `translate(${dx * 1.1}px, ${dy + 160}px) rotate(${360 + i * 23}deg)`, opacity: 0 },
+      { transform: `translate(${dx * 1.1}px, ${dy + 160 * reach}px) rotate(${360 + i * 23}deg)`, opacity: 0 },
     ], { duration: 1300 + (i % 5) * 80, easing: EASE_OUT }).finished;
   })).then(() => layer.remove());
 }
