@@ -1,0 +1,14 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "design-system-font",
+        "value": "menlo",
+        "createdAt": "2026-12-16T18:48:27.950Z",
+        "reason": "System monospace only on the <code>---</code> letter-separator hint, so users see the literal characters to type; not a display or UI face."
+      }
+    ]
+  }
+}

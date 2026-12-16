@@ -1,6 +1,7 @@
 import json
 import sys
 import threading
+import urllib.error
 import urllib.request
 from pathlib import Path
 
@@ -126,3 +127,12 @@ def test_demo_short_forms():
     assert (jackson["age"], jackson["location"]) == (9, "Waukesha")
     assert (noah["age"], noah["location"]) == (5, "Wauwatosa")
     assert {w["department"] for w in noah["wishlist"]} == {"Non-Toy Wishes"}
+
+
+def test_fonts_served_and_traversal_blocked(server):
+    font = urllib.request.urlopen(server + "/fonts/libre-franklin-latin.woff2")
+    assert font.headers["Content-Type"] == "font/woff2" and len(font.read()) > 1000
+    for bad in ("/fonts/../app.py", "/fonts/%2e%2e/app.py", "/fonts/nope.woff2"):
+        with pytest.raises(urllib.error.HTTPError) as e:
+            urllib.request.urlopen(server + bad)
+        assert e.value.code == 404

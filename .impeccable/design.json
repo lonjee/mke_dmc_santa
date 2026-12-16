@@ -1,0 +1,408 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-16T18:47:37+00:00",
+  "title": "Design System: North Pole Mail Room",
+  "extensions": {
+    "colorMeta": {
+      "manila": {
+        "role": "neutral",
+        "displayName": "Manila",
+        "canonical": "#efdca8",
+        "purpose": "Page ground and reply panel.",
+        "tonalRamp": [
+          "#362e16",
+          "#705815",
+          "#9f7d1d",
+          "#cfa226",
+          "#dfba53",
+          "#e9ce86",
+          "#f2e3ba",
+          "#f8f5ed"
+        ]
+      },
+      "manila-2": {
+        "role": "neutral",
+        "displayName": "Manila Shade",
+        "canonical": "#e4cb8e",
+        "purpose": "Secondary hover and sorting pulse.",
+        "tonalRamp": [
+          "#342c18",
+          "#6b531a",
+          "#987724",
+          "#c69a2f",
+          "#d8b35a",
+          "#e3ca8c",
+          "#efe1bd",
+          "#f7f4ee"
+        ]
+      },
+      "cubby": {
+        "role": "neutral",
+        "displayName": "Cubby",
+        "canonical": "#dfc386",
+        "purpose": "Recessed pigeonhole floor.",
+        "tonalRamp": [
+          "#342b19",
+          "#69511c",
+          "#957327",
+          "#c29533",
+          "#d4af5e",
+          "#e1c78e",
+          "#eedfbe",
+          "#f7f4ee"
+        ]
+      },
+      "paper": {
+        "role": "neutral",
+        "displayName": "Paper",
+        "canonical": "#fffdf6",
+        "purpose": "Slips, dockets, inputs.",
+        "tonalRamp": [
+          "#3d330f",
+          "#856700",
+          "#bd9300",
+          "#f5be00",
+          "#ffd233",
+          "#ffdf70",
+          "#ffedad",
+          "#faf6eb"
+        ]
+      },
+      "rule": {
+        "role": "neutral",
+        "displayName": "Rule",
+        "canonical": "#cdb57e",
+        "purpose": "Hairline borders.",
+        "tonalRamp": [
+          "#302a1c",
+          "#604e25",
+          "#886f35",
+          "#b09044",
+          "#c6ab6c",
+          "#d7c498",
+          "#e8ddc4",
+          "#f6f4ef"
+        ]
+      },
+      "ink": {
+        "role": "neutral",
+        "displayName": "Ink Navy",
+        "canonical": "#14213d",
+        "purpose": "Primary text and structural rules.",
+        "tonalRamp": [
+          "#1b2232",
+          "#213664",
+          "#2f4d8e",
+          "#3c64b8",
+          "#6586cd",
+          "#93aadc",
+          "#c2cfeb",
+          "#eef1f6"
+        ]
+      },
+      "muted": {
+        "role": "neutral",
+        "displayName": "Ledger Brown",
+        "canonical": "#4f4630",
+        "purpose": "Muted secondary text.",
+        "tonalRamp": [
+          "#2c2921",
+          "#524932",
+          "#756847",
+          "#98875d",
+          "#b2a380",
+          "#c9bfa6",
+          "#e0dacc",
+          "#f4f3f0"
+        ]
+      },
+      "air-blue": {
+        "role": "primary",
+        "displayName": "Airmail Blue",
+        "canonical": "#1e4fa3",
+        "purpose": "Primary action, focus, chip.",
+        "tonalRamp": [
+          "#162236",
+          "#153670",
+          "#1d4d9f",
+          "#2664cf",
+          "#5387df",
+          "#86abe9",
+          "#bacff2",
+          "#edf1f8"
+        ]
+      },
+      "air-blue-dk": {
+        "role": "primary",
+        "displayName": "Airmail Blue Deep",
+        "canonical": "#163b7c",
+        "purpose": "Primary hover.",
+        "tonalRamp": [
+          "#162236",
+          "#143671",
+          "#1c4ca0",
+          "#2563d0",
+          "#5285e0",
+          "#86aae9",
+          "#bacef3",
+          "#edf1f8"
+        ]
+      },
+      "air-red": {
+        "role": "secondary",
+        "displayName": "Airmail Red",
+        "canonical": "#c8322a",
+        "purpose": "Held states, stripes, stamps.",
+        "tonalRamp": [
+          "#351917",
+          "#6e1b17",
+          "#9c2721",
+          "#ca332a",
+          "#dc5d56",
+          "#e68e89",
+          "#f1bebc",
+          "#f7eeed"
+        ]
+      },
+      "red-ink": {
+        "role": "secondary",
+        "displayName": "Postmark Red Ink",
+        "canonical": "#9e231c",
+        "purpose": "Red text on light ground.",
+        "tonalRamp": [
+          "#361816",
+          "#711914",
+          "#a0241c",
+          "#d02e25",
+          "#e05952",
+          "#ea8b86",
+          "#f3bdba",
+          "#f8eded"
+        ]
+      },
+      "wood": {
+        "role": "neutral",
+        "displayName": "Wood",
+        "canonical": "#6b4f2a",
+        "purpose": "Pigeonhole frame.",
+        "tonalRamp": [
+          "#30281c",
+          "#5f4625",
+          "#886435",
+          "#b08245",
+          "#c59f6d",
+          "#d7bc98",
+          "#e8d9c4",
+          "#f6f3ef"
+        ]
+      },
+      "zero": {
+        "role": "neutral",
+        "displayName": "Empty Count",
+        "canonical": "#6f5b34",
+        "purpose": "Count in an empty cubby.",
+        "tonalRamp": [
+          "#2f291e",
+          "#5a4a2a",
+          "#81693c",
+          "#a7894e",
+          "#bea574",
+          "#d1c09e",
+          "#e5dbc7",
+          "#f5f3ef"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Display",
+        "purpose": "Hours-saved figure in the postmark."
+      },
+      "headline": {
+        "displayName": "Headline",
+        "purpose": "Brand name."
+      },
+      "title": {
+        "displayName": "Title",
+        "purpose": "Section heads and docket names."
+      },
+      "count": {
+        "displayName": "Count",
+        "purpose": "Gift count per pigeonhole."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Letters, slips, fields, replies."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "Tracked uppercase labels."
+      }
+    },
+    "shadows": [
+      {
+        "name": "cubby-recess",
+        "value": "inset 0 12px 18px -8px rgba(70, 48, 15, .45)",
+        "purpose": "Top lip of every pigeonhole."
+      },
+      {
+        "name": "slip-lift",
+        "value": "0 1px 2px rgba(70, 48, 15, .15)",
+        "purpose": "Paper slips resting in a cubby."
+      }
+    ],
+    "motion": [
+      {
+        "name": "button-bg",
+        "value": "background-color .18s ease-out",
+        "purpose": "Button hover fill."
+      },
+      {
+        "name": "button-press",
+        "value": "transform .1s ease-out; translateY(1px) on :active",
+        "purpose": "Button press."
+      },
+      {
+        "name": "sorting-pulse",
+        "value": "sorting 1s ease-in-out infinite alternate (cubby to #e4cb8e)",
+        "purpose": "Cubbies while the frame is aria-busy."
+      },
+      {
+        "name": "reduced-motion",
+        "value": "prefers-reduced-motion: reduce sets animation and transition to none",
+        "purpose": "Kills all motion. Holiday animation is deferred to a later pass."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "mobile",
+        "value": "700px"
+      },
+      {
+        "name": "single-column",
+        "value": "1100px"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "The one action: sort the mail.",
+      "html": "<button class=\"ds-btn-primary\">Sort the mail</button>",
+      "css": ".ds-btn-primary{font-family:\"Libre Franklin\",system-ui,sans-serif;background:#1e4fa3;color:#fff;border:0;font-weight:800;font-size:1.25rem;padding:16px 26px;border-radius:6px;cursor:pointer;transition:background-color .18s ease-out,transform .1s ease-out}.ds-btn-primary:hover{background:#163b7c}.ds-btn-primary:focus-visible{outline:3px solid #1e4fa3;outline-offset:2px}.ds-btn-primary:active{transform:translateY(1px)}"
+    },
+    {
+      "name": "Secondary Button",
+      "kind": "button",
+      "refersTo": "button-secondary",
+      "description": "Supporting actions such as loading the sample sack.",
+      "html": "<button class=\"ds-btn-secondary\">Load the sample sack</button>",
+      "css": ".ds-btn-secondary{font-family:\"Libre Franklin\",system-ui,sans-serif;background:transparent;color:#14213d;border:2px solid #14213d;font-weight:700;font-size:16px;padding:9px 14px;border-radius:6px;cursor:pointer;transition:background-color .18s ease-out,transform .1s ease-out}.ds-btn-secondary:hover{background:#e4cb8e}.ds-btn-secondary:focus-visible{outline:3px solid #1e4fa3;outline-offset:2px}.ds-btn-secondary:active{transform:translateY(1px)}"
+    },
+    {
+      "name": "Engine Chip",
+      "kind": "chip",
+      "refersTo": "engine-chip",
+      "description": "Reports which engine sorted the mail.",
+      "html": "<span class=\"ds-chip\">Engine: offline rules</span>",
+      "css": ".ds-chip{font-family:\"Libre Franklin\",system-ui,sans-serif;display:inline-block;font-size:.85rem;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:#1e4fa3;border:2px solid #1e4fa3;border-radius:99px;padding:2px 10px}"
+    },
+    {
+      "name": "Letter Input",
+      "kind": "input",
+      "refersTo": "input-field",
+      "description": "Paper textarea for pasting letters.",
+      "html": "<textarea class=\"ds-input\" placeholder=\"Dear Santa, my name is…\"></textarea>",
+      "css": ".ds-input{font-family:\"Libre Franklin\",system-ui,sans-serif;width:100%;min-height:140px;box-sizing:border-box;font-size:1rem;line-height:1.5;color:#14213d;background:#fffdf6;border:1.5px solid #cdb57e;border-radius:6px;padding:12px}.ds-input::placeholder{color:#6f6447}.ds-input:focus-visible{border-color:#1e4fa3;outline:3px solid #1e4fa3;outline-offset:2px}"
+    },
+    {
+      "name": "Postmark",
+      "kind": "custom",
+      "description": "Signature: the hours-saved figure as a red-ink cancel.",
+      "html": "<div class=\"ds-postmark\"><div class=\"ds-ring\"><svg viewBox=\"0 0 100 100\" preserveAspectRatio=\"none\" aria-hidden=\"true\"><ellipse cx=\"50\" cy=\"50\" rx=\"49\" ry=\"48\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" vector-effect=\"non-scaling-stroke\"/><ellipse cx=\"50\" cy=\"50\" rx=\"47\" ry=\"45\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1\" vector-effect=\"non-scaling-stroke\"/></svg><div class=\"ds-top\">North Pole · Dec 2026</div><div class=\"ds-v\">183,333</div><div class=\"ds-l\">elf-hours saved this season</div><div class=\"ds-m\">2,000,000 letters × 5.5 min saved each</div></div></div>",
+      "css": ".ds-postmark{font-family:\"Libre Franklin\",system-ui,sans-serif;display:inline-flex;color:#9e231c;transform:rotate(-3deg);background:#efdca8;padding:12px;font-variant-numeric:tabular-nums}.ds-ring{position:relative;padding:26px 68px 40px;text-align:center}.ds-ring svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}.ds-top{font-weight:800;font-size:.8rem;letter-spacing:.18em;text-transform:uppercase}.ds-v{font-weight:900;font-size:4.5rem;line-height:.95;letter-spacing:-.03em}.ds-l{font-weight:800;font-size:.85rem;letter-spacing:.1em;text-transform:uppercase}.ds-m{font-size:.9rem;color:#4f4630;margin-top:2px}"
+    },
+    {
+      "name": "Pigeonhole Frame",
+      "kind": "custom",
+      "refersTo": "pigeonhole",
+      "description": "Signature: wooden frame of recessed cubbies with label, slips and count.",
+      "html": "<div class=\"ds-frame\"><div class=\"ds-hole\"><span class=\"ds-lbl\">Plush &amp; Dolls</span><div class=\"ds-slip\">unicorn plush <span class=\"ds-who\">· Maya</span></div><div class=\"ds-slip ds-held\">teddy bear <span class=\"ds-who\">· Ava (held)</span></div><div class=\"ds-n\">2</div></div><div class=\"ds-hole ds-empty\"><span class=\"ds-lbl\">Books</span><div class=\"ds-n\">0</div></div></div>",
+      "css": ".ds-frame{font-family:\"Libre Franklin\",system-ui,sans-serif;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));background:#6b4f2a;border:3px solid #6b4f2a;border-radius:4px 4px 0 0;padding:3px;gap:6px;color:#14213d;font-variant-numeric:tabular-nums}.ds-hole{background:#dfc386;min-height:220px;padding:12px;display:flex;flex-direction:column;gap:6px;box-shadow:inset 0 12px 18px -8px rgba(70,48,15,.45)}.ds-lbl{display:flex;align-items:center;min-height:3.1em;font-weight:800;font-size:.95rem;letter-spacing:.02em;text-transform:uppercase;line-height:1.2;background:#14213d;color:#efdca8;padding:3px 8px;border-radius:2px}.ds-slip{background:#fffdf6;border:1px solid #cdb57e;padding:5px 8px;font-size:1rem;line-height:1.3;box-shadow:0 1px 2px rgba(70,48,15,.15)}.ds-who{color:#4f4630}.ds-held{color:#9e231c;border-color:#c8322a;font-weight:600}.ds-held .ds-who{color:#9e231c}.ds-n{margin-top:auto;font-weight:900;font-size:2.5rem;line-height:1}.ds-empty .ds-n{color:#6f5b34}"
+    },
+    {
+      "name": "Human-elf Tray",
+      "kind": "custom",
+      "refersTo": "human-elf-tray",
+      "description": "Red tray under the frame holding letters a person must read.",
+      "html": "<div class=\"ds-tray\"><h3>Held for a human elf</h3><div class=\"ds-env\"><b>Ava</b>: Letter mentions \"deployed\"; a person should read this one.</div></div>",
+      "css": ".ds-tray{font-family:\"Libre Franklin\",system-ui,sans-serif;background:#c8322a;border:3px solid #6b4f2a;border-top:0;border-radius:0 0 6px 6px;padding:12px 14px 14px;color:#14213d}.ds-tray h3{margin:0 0 8px;font-size:1rem;font-weight:900;letter-spacing:.06em;text-transform:uppercase;color:#fff}.ds-env{background:#fffdf6;padding:8px 12px;border:6px solid transparent;border-image:repeating-linear-gradient(135deg,#c8322a 0 10px,#fffdf6 10px 15px,#1e4fa3 15px 25px,#fffdf6 25px 30px) 6}"
+    },
+    {
+      "name": "Docket",
+      "kind": "card",
+      "refersTo": "docket",
+      "description": "One work order per letter; flagged variant carries the rubber stamp.",
+      "html": "<article class=\"ds-docket ds-flag\"><header><h3>Ava</h3><span class=\"ds-wo\">WO-0003</span></header><div class=\"ds-field\"><span class=\"ds-k\">6 years old</span><span class=\"ds-k\">Milwaukee</span></div><div class=\"ds-stamp\">Held for a human elf</div><div class=\"ds-field\"><span class=\"ds-top\"><svg class=\"ds-star\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M12 2l3 6.9 7.5.7-5.7 5 1.7 7.4L12 18.3 5.5 22l1.7-7.4-5.7-5 7.5-.7z\"/></svg>teddy bear</span><span class=\"ds-k\">Plush &amp; Dolls</span></div><div class=\"ds-reply\"><b>Santa's reply</b>Dear Ava, the elves and I are thinking of you. Love, Santa</div></article>",
+      "css": ".ds-docket{font-family:\"Libre Franklin\",system-ui,sans-serif;background:#fffdf6;border:1.5px solid #14213d;padding:0 0 14px;color:#14213d;max-width:340px}.ds-docket header{display:flex;justify-content:space-between;align-items:baseline;gap:8px;border-bottom:2px solid #14213d;padding:10px 14px}.ds-docket h3{margin:0;font-size:1.35rem;font-weight:900}.ds-wo{font-weight:800;font-size:.9rem;letter-spacing:.08em;color:#1e4fa3}.ds-field{display:grid;grid-template-columns:1fr auto;gap:10px;padding:5px 14px;align-items:baseline;border-bottom:1px solid #e6dcc4}.ds-k{color:#4f4630}.ds-top{font-weight:800}.ds-star{width:13px;height:13px;fill:#c8322a;margin-right:5px;vertical-align:-1px}.ds-reply{margin:10px 14px 0;padding:10px 12px;background:#efdca8;border:1px dashed #cdb57e}.ds-reply b{display:block;font-size:.85rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:#4f4630}.ds-stamp{display:inline-block;margin:10px 14px 4px;padding:4px 10px;border:3px double #c8322a;color:#9e231c;font-weight:900;letter-spacing:.08em;text-transform:uppercase;transform:rotate(-4deg)}.ds-flag{border-color:#c8322a;border-width:2px}"
+    },
+    {
+      "name": "Airmail Stripe",
+      "kind": "custom",
+      "description": "Full-bleed 12px chevron edge of the shell.",
+      "html": "<div class=\"ds-airmail\" aria-hidden=\"true\"></div>",
+      "css": ".ds-airmail{height:12px;background:repeating-linear-gradient(135deg,#c8322a 0 20px,#fffdf6 20px 30px,#1e4fa3 30px 50px,#fffdf6 50px 60px)}"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Sorting Office",
+    "overview": "The interface is the back room of a post office at peak season: a manila counter, a wooden pigeonhole frame with eight recessed cubbies, white paper slips dropped into them, and a red-ink postmark cancelling the one number that matters. Every surface is a piece of mail-room stationery or furniture; nothing is a generic dashboard card. The hours-saved figure is not a KPI tile, it is the cancel stamp itself.\n\nThe world refuses the white KPI-card analytics dashboard with a Santa hat pasted on. Holiday spirit comes from the airmail material (chevron stripes, postmarks, double-ruled rubber stamps) and the copy voice, not from snowflakes, clip-art, or seasonal stock imagery. No raster assets ship; every mark is CSS or inline SVG. Movie callbacks (Rocky IV, Die Hard) live in copy only.\n\nMotion is deliberately minimal for now: a busy pulse on the cubbies while sorting and short button transitions. Holiday animation is deferred to a later pass; `prefers-reduced-motion` disables all animation and transition.",
+    "keyCharacteristics": [
+      "Manila ground, ink-navy type, airmail red and blue as the only accents.",
+      "A wooden frame of recessed manila cubbies is the signature layout.",
+      "Paper slips and paper dockets carry content; red marks mean a human must look.",
+      "Libre Franklin throughout: heavy uppercase heads, tabular numerals everywhere.",
+      "Flat stationery with one structural depth cue: the inset shadow of a cubby."
+    ],
+    "rules": [
+      {
+        "name": "The Two Inks Rule",
+        "body": "Blue means \"do this\"; red means \"a person must look\". Never use red for a decorative accent or blue for a warning.",
+        "section": "colors"
+      },
+      {
+        "name": "The Red Text Rule",
+        "body": "Red type on light ground is always Postmark Red Ink (#9e231c, 5.7:1 on Manila); Airmail Red is for fills, borders and stripes. White text sits on Airmail Red (5.3:1).",
+        "section": "colors"
+      },
+      {
+        "name": "The Heavy Head Rule",
+        "body": "Headings are weight 900 and uppercase; there is no light or italic display style in this world.",
+        "section": "typography"
+      },
+      {
+        "name": "The Real Object Rule",
+        "body": "A shadow is allowed only where a physical mail-room object would cast or receive one; never for card elevation or hover lift.",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "**Do** keep the ground Manila (#efdca8) and the content on Paper (#fffdf6); the page is a mail-room counter, not a white canvas.",
+      "**Do** reserve Airmail Blue (#1e4fa3) for the action and Airmail Red (#c8322a) for held-for-a-human states and airmail marks.",
+      "**Do** set red text in Postmark Red Ink (#9e231c), never Airmail Red.",
+      "**Do** keep every number tabular and heavy (900) when it is a count or the headline figure.",
+      "**Do** build new holiday or post-office marks from CSS gradients and inline SVG in the two inks, like the airmail stripe, postmark and rubber stamp.",
+      "**Do** keep movie callbacks in copy (\"Training montage…\", \"Welcome to the party, pal\", \"Yippee-ki-yay\").",
+      "**Do** wrap any new animation in the existing `prefers-reduced-motion: reduce` kill switch."
+    ],
+    "donts": [
+      "**Don't** use white KPI cards, drop-shadow elevation, or hover lift; the only shadows are the cubby recess and slip lift.",
+      "**Don't** add a second typeface or a light/italic display style; Libre Franklin 900 uppercase is the head voice.",
+      "**Don't** add film stills, logos, likenesses, Santa-hat clip-art or stock holiday imagery.",
+      "**Don't** round slips or dockets, or pill-shape anything except the engine chip.",
+      "**Don't** use red decoratively; a red mark always means a person must look."
+    ]
+  }
+}
