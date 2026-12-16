@@ -79,12 +79,53 @@ into a work order for the elves.
 """
 
 
-def has_claude_credentials() -> bool:
-    if os.environ.get("NORTH_POLE_DEMO") == "1":
-        return False
-    if os.environ.get("ANTHROPIC_API_KEY") or os.environ.get("ANTHROPIC_AUTH_TOKEN"):
-        return True
-    return os.path.isdir(os.path.expanduser("~/.config/anthropic"))
+def ai_engine() -> str:
+    """USE_AI=1 turns the AI on; the provider is whichever key is set (Gemini first). Anything else: offline rules."""
+    if os.environ.get("USE_AI") != "1":
+        return "demo"
+    if os.environ.get("GEMINI_API_KEY"):
+        return "gemini"
+    if os.environ.get("ANTHROPIC_API_KEY"):
+        return "claude"
+    return "demo"
+
+
+def _clean(raw: dict, letter: str) -> dict:
+    """Trust boundary: coerce model JSON into the shape the page expects, or raise."""
+    wishlist = []
+    for w in raw.get("wishlist") or []:
+        item = str(w.get("item", "")).strip()
+        if item:
+            dept = w.get("department") if w.get("department") in DEPARTMENTS else "Games & Puzzles"
+            wishlist.append({"item": item[:80], "department": dept,
+                             "priority": "top" if w.get("priority") == "top" else "normal"})
+    if not wishlist and not raw.get("reply_draft"):
+        raise ValueError("empty AI result")
+    age = raw.get("age")
+    return {
+        "child_name": str(raw.get("child_name") or "Unknown")[:40],
+        "age": age if isinstance(age, int) and 0 < age < 120 else None,
+        "location": str(raw.get("location") or "")[:60],
+        "wishlist": wishlist,
+        "nice_evidence": [str(x)[:160] for x in (raw.get("nice_evidence") or [])][:3],
+        "needs_human_elf": bool(raw.get("needs_human_elf")),
+        "human_elf_reason": str(raw.get("human_elf_reason") or "")[:200],
+        "reply_draft": str(raw.get("reply_draft") or "")[:600],
+    }
+
+
+def _run_ai(letters: list[str], one, engine: str, workers: int) -> list[dict]:
+    def run(letter: str) -> dict:
+        try:
+            result = _clean(one(letter), letter)
+            result["engine"] = engine
+        except Exception:  # one bad letter (rate limit, refusal, bad JSON) must not sink the batch
+            result = triage_demo_one(letter)
+            result["engine"] = "demo"
+        return result
+
+    with ThreadPoolExecutor(max_workers=workers) as pool:
+        return list(pool.map(run, letters))
 
 
 # ---------------------------------------------------------------- Claude engine
@@ -103,9 +144,9 @@ def _claude_one(client, letter: str) -> dict:
         messages=[{"role": "user", "content": f"<letter>\n{letter}\n</letter>"}],
     )
     if response.stop_reason == "refusal":
-        raise RuntimeError("Claude declined this letter; route it to a human elf.")
+        raise RuntimeError("Claude declined this letter")
     if response.stop_reason == "max_tokens":
-        raise RuntimeError("Response was cut off.")
+        raise RuntimeError("Response was cut off")
     text = next(b.text for b in response.content if b.type == "text")
     return json.loads(text)
 
@@ -114,24 +155,39 @@ def triage_with_claude(letters: list[str], client=None) -> list[dict]:
     import anthropic
 
     client = client or anthropic.Anthropic()
-
-    def run(letter: str) -> dict:
-        try:
-            result = _claude_one(client, letter)
-        except Exception as exc:  # one bad letter must not sink the batch
-            result = _error_result(letter, str(exc))
-        result["engine"] = "claude"
-        return result
-
-    with ThreadPoolExecutor(max_workers=6) as pool:
-        return list(pool.map(run, letters))
+    return _run_ai(letters, lambda letter: _claude_one(client, letter), "claude", workers=6)
 
 
-def _error_result(letter: str, message: str) -> dict:
-    fallback = triage_demo_one(letter)
-    fallback["needs_human_elf"] = True
-    fallback["human_elf_reason"] = f"AI unavailable ({message}); parsed by rules instead."
-    return fallback
+# ---------------------------------------------------------------- Gemini engine (REST, stdlib only)
+
+GEMINI_URL = "https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent"
+GEMINI_DEFAULT_MODEL = "gemini-4-hydrogen"  # has a free tier per Google's pricing page; override with GEMINI_MODEL
+
+
+def _gemini_one(letter: str, post=None) -> dict:
+    import urllib.request
+
+    model = os.environ.get("GEMINI_MODEL", GEMINI_DEFAULT_MODEL)
+    body = {
+        # Schema also stated in the prompt: Google's docs disagree on the structured-output field name.
+        "systemInstruction": {"parts": [{"text": SYSTEM_PROMPT + "\nReply with JSON only, matching this JSON Schema:\n"
+                                         + json.dumps(LETTER_SCHEMA)}]},
+        "contents": [{"role": "user", "parts": [{"text": f"<letter>\n{letter}\n</letter>"}]}],
+        "generationConfig": {"responseMimeType": "application/json", "responseJsonSchema": LETTER_SCHEMA},
+    }
+    req = urllib.request.Request(GEMINI_URL.format(model=model), data=json.dumps(body).encode(), method="POST",
+                                 headers={"Content-Type": "application/json",
+                                          "x-goog-api-key": os.environ["GEMINI_API_KEY"]})
+    data = (post or (lambda r: json.load(urllib.request.urlopen(r, timeout=30))))(req)
+    cand = (data.get("candidates") or [{}])[0]
+    if cand.get("finishReason") not in (None, "STOP"):
+        raise RuntimeError(f"Gemini stopped: {cand.get('finishReason')}")
+    return json.loads(cand["content"]["parts"][0]["text"])
+
+
+def triage_with_gemini(letters: list[str], post=None) -> list[dict]:
+    # Free-tier rate limits are low; keep concurrency modest. Rate-limited letters fall back to rules.
+    return _run_ai(letters, lambda letter: _gemini_one(letter, post), "gemini", workers=3)
 
 
 # ---------------------------------------------------------------- Demo engine
@@ -239,6 +295,8 @@ def summarize(results: list[dict], assumptions: dict | None = None) -> dict:
 def triage(letters: list[str], engine: str = "auto") -> tuple[list[dict], str]:
     letters = [l.strip() for l in letters if l and l.strip()]
     if engine == "auto":
-        engine = "claude" if has_claude_credentials() else "demo"
-    results = triage_with_claude(letters) if engine == "claude" else triage_demo(letters)
-    return results, engine
+        engine = ai_engine()
+    run = {"claude": triage_with_claude, "gemini": triage_with_gemini}.get(engine, triage_demo)
+    results = run(letters)
+    # Report what actually ran: if every AI call fell back, say so.
+    return results, engine if any(r["engine"] == engine for r in results) else "demo"

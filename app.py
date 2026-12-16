@@ -7,7 +7,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
 from samples import SAMPLE_LETTERS
-from triage import DEPARTMENTS, DEFAULT_ASSUMPTIONS, has_claude_credentials, summarize, triage
+from triage import DEPARTMENTS, DEFAULT_ASSUMPTIONS, ai_engine, summarize, triage
 
 STATIC = Path(__file__).parent / "static"
 MAX_LETTERS = 50
@@ -38,7 +38,7 @@ class Handler(BaseHTTPRequestHandler):
                 "samples": SAMPLE_LETTERS,
                 "departments": DEPARTMENTS,
                 "assumptions": DEFAULT_ASSUMPTIONS,
-                "engine": "claude" if has_claude_credentials() else "demo",
+                "engine": ai_engine(),
             })
         else:
             self._json(404, {"error": "not found"})
@@ -69,7 +69,7 @@ def main() -> None:
     # Heroku (DYNO is set) routes traffic from outside the dyno; locally stay on loopback.
     host = os.environ.get("HOST", "0.0.0.0" if "DYNO" in os.environ else "127.0.0.1")
     server = ThreadingHTTPServer((host, port), Handler)
-    mode = "Claude" if has_claude_credentials() else "demo (offline rules)"
+    mode = {"claude": "Claude", "gemini": "Gemini"}.get(ai_engine(), "offline rules")
     print(f"North Pole Mail Room on http://localhost:{port}  engine: {mode}", flush=True)
     server.serve_forever()
 

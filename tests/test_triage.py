@@ -94,12 +94,12 @@ def test_claude_failure_falls_back_to_rules():
                                  http_client=httpx.Client(transport=httpx.MockTransport(handler)))
     out = triage.triage_with_claude([SAMPLE_LETTERS[0]], client=client)
     assert out[0]["child_name"] == "Maya"
-    assert out[0]["needs_human_elf"] is True
+    assert out[0]["engine"] == "demo" and out[0]["needs_human_elf"] is False  # fallback is labeled, not flagged
 
 
 @pytest.fixture()
 def server(monkeypatch):
-    monkeypatch.setenv("NORTH_POLE_DEMO", "1")
+    monkeypatch.delenv("USE_AI", raising=False)
     import app
     from http.server import ThreadingHTTPServer
     srv = ThreadingHTTPServer(("127.0.0.1", 0), app.Handler)
@@ -136,3 +136,64 @@ def test_fonts_served_and_traversal_blocked(server):
         with pytest.raises(urllib.error.HTTPError) as e:
             urllib.request.urlopen(server + bad)
         assert e.value.code == 404
+
+
+@pytest.mark.parametrize("env,expected", [
+    ({}, "demo"),
+    ({"GEMINI_API_KEY": "g"}, "demo"),                                   # key alone does nothing
+    ({"USE_AI": "1"}, "demo"),                                           # switch without a key
+    ({"USE_AI": "0", "GEMINI_API_KEY": "g"}, "demo"),
+    ({"USE_AI": "1", "ANTHROPIC_API_KEY": "a"}, "claude"),
+    ({"USE_AI": "1", "GEMINI_API_KEY": "g"}, "gemini"),
+    ({"USE_AI": "1", "GEMINI_API_KEY": "g", "ANTHROPIC_API_KEY": "a"}, "gemini"),
+])
+def test_use_ai_toggle(monkeypatch, env, expected):
+    for k in ("USE_AI", "GEMINI_API_KEY", "ANTHROPIC_API_KEY"):
+        monkeypatch.delenv(k, raising=False)
+    for k, v in env.items():
+        monkeypatch.setenv(k, v)
+    assert triage.ai_engine() == expected
+
+
+GOOD = {"child_name": "Maya", "age": 7, "location": "Milwaukee",
+        "wishlist": [{"item": "purple bike", "department": "Sports & Outdoors", "priority": "top"},
+                     {"item": "kazoo", "department": "Music Dept", "priority": "urgent"}],
+        "nice_evidence": ["raked leaves"], "needs_human_elf": False, "human_elf_reason": "",
+        "reply_draft": "Dear Maya, ..."}
+
+
+def test_gemini_request_shape_and_cleaning(monkeypatch):
+    monkeypatch.setenv("GEMINI_API_KEY", "test-key")
+    monkeypatch.delenv("GEMINI_MODEL", raising=False)
+    seen = {}
+
+    def post(req):
+        seen["url"], seen["body"], seen["key"] = req.full_url, json.loads(req.data), req.get_header("X-goog-api-key")
+        return {"candidates": [{"finishReason": "STOP", "content": {"parts": [{"text": json.dumps(GOOD)}]}}]}
+
+    r = triage.triage_with_gemini([SAMPLE_LETTERS[0]], post=post)[0]
+    assert seen["url"].endswith("/v1beta/models/gemini-4-hydrogen:generateContent")
+    assert seen["key"] == "test-key" and "test-key" not in seen["url"]
+    assert seen["body"]["generationConfig"]["responseMimeType"] == "application/json"
+    assert "Maya" in seen["body"]["contents"][0]["parts"][0]["text"]
+    assert r["engine"] == "gemini" and r["child_name"] == "Maya"
+    assert r["wishlist"][1] == {"item": "kazoo", "department": "Games & Puzzles", "priority": "normal"}  # cleaned
+
+
+@pytest.mark.parametrize("reply", [
+    {"candidates": [{"finishReason": "SAFETY"}]},
+    {"promptFeedback": {"blockReason": "SAFETY"}},
+    {"candidates": [{"finishReason": "STOP", "content": {"parts": [{"text": "not json"}]}}]},
+    {"candidates": [{"finishReason": "STOP", "content": {"parts": [{"text": "{}"}]}}]},
+])
+def test_gemini_failures_fall_back_to_rules(monkeypatch, reply):
+    monkeypatch.setenv("GEMINI_API_KEY", "k")
+    out = triage.triage_with_gemini([SAMPLE_LETTERS[0]], post=lambda req: reply)
+    assert out[0]["engine"] == "demo" and out[0]["child_name"] == "Maya" and out[0]["wishlist"]
+
+
+def test_engine_reported_as_demo_when_every_ai_call_fails(monkeypatch):
+    monkeypatch.setenv("GEMINI_API_KEY", "k")
+    monkeypatch.setattr(triage, "triage_with_gemini", lambda letters: [dict(triage.triage_demo_one(l), engine="demo") for l in letters])
+    _, engine = triage.triage(SAMPLE_LETTERS[:2], "gemini")
+    assert engine == "demo"
