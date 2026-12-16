@@ -4,97 +4,220 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>North Pole Mail Room</title>
+<link rel="preload" href="/fonts/libre-franklin-latin.woff2" as="font" type="font/woff2" crossorigin>
 <style>
-  :root { --red:#b3261e; --green:#1f6f4a; --ink:#1d1d1f; --muted:#6b6b70; --line:#e4ddd3; --paper:#fbf8f3; --gold:#c8962e; }
+  @font-face { font-family: "Libre Franklin"; font-weight: 100 900; font-display: swap;
+    src: url("/fonts/libre-franklin-latin.woff2") format("woff2");
+    unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+  @font-face { font-family: "Libre Franklin"; font-weight: 100 900; font-display: swap;
+    src: url("/fonts/libre-franklin-latin-ext.woff2") format("woff2");
+    unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+
+  :root {
+    --manila: #efdca8; --manila-2: #e4cb8e; --cubby: #dfc386; --paper: #fffdf6; --rule: #cdb57e;
+    --ink: #14213d; --muted: #4f4630; --air-blue: #1e4fa3; --air-blue-dk: #163b7c;
+    --air-red: #c8322a; --red-ink: #9e231c; --wood: #6b4f2a; --zero: #6f5b34;
+    --r: 6px;
+  }
   * { box-sizing: border-box; }
-  body { margin:0; font:15px/1.45 -apple-system, "Segoe UI", Roboto, sans-serif; color:var(--ink); background:var(--paper); }
-  header { background:var(--red); color:#fff; padding:18px 28px; display:flex; align-items:baseline; gap:16px; flex-wrap:wrap; }
-  header h1 { margin:0; font-size:22px; }
-  header p { margin:0; opacity:.85; }
-  .badge { margin-left:auto; font-size:12px; padding:3px 10px; border-radius:99px; background:rgba(255,255,255,.18); }
-  main { display:grid; grid-template-columns: minmax(320px, 420px) 1fr; gap:24px; padding:24px 28px; }
-  @media (max-width: 900px) { main { grid-template-columns: 1fr; } }
-  .panel { background:#fff; border:1px solid var(--line); border-radius:10px; padding:18px; }
-  h2 { font-size:14px; text-transform:uppercase; letter-spacing:.06em; color:var(--muted); margin:0 0 10px; }
-  textarea { width:100%; min-height:340px; font:13px/1.45 ui-monospace, Menlo, monospace; border:1px solid var(--line); border-radius:8px; padding:10px; resize:vertical; }
-  .row { display:flex; gap:8px; margin-top:10px; flex-wrap:wrap; }
-  button { font:inherit; border:0; border-radius:8px; padding:9px 14px; cursor:pointer; }
-  .primary { background:var(--green); color:#fff; font-weight:600; flex:1; }
-  .ghost { background:#f1ece4; }
-  button:disabled { opacity:.5; cursor:wait; }
-  .assume { display:grid; grid-template-columns: 1fr 110px; gap:6px 10px; align-items:center; margin-top:14px; font-size:13px; }
-  .assume input { font:inherit; padding:5px 8px; border:1px solid var(--line); border-radius:6px; width:100%; }
-  .hint { font-size:12px; color:var(--muted); margin-top:6px; }
-  .stats { display:grid; grid-template-columns: repeat(4, 1fr); gap:12px; margin-bottom:18px; }
-  @media (max-width: 700px) { .stats { grid-template-columns: repeat(2, 1fr); } }
-  .stat { background:#fff; border:1px solid var(--line); border-radius:10px; padding:14px; }
-  .stat .v { font-size:28px; font-weight:700; }
-  .stat .l { font-size:12px; color:var(--muted); }
-  .stat.hero { background:var(--green); color:#fff; border-color:var(--green); }
-  .stat.hero .l { color:rgba(255,255,255,.85); }
-  .bars { display:grid; grid-template-columns: 160px 1fr 30px; gap:6px 10px; align-items:center; font-size:13px; }
-  .bar { height:12px; background:var(--gold); border-radius:4px; min-width:2px; }
-  .cards { display:grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap:14px; margin-top:18px; }
-  .card { background:#fff; border:1px solid var(--line); border-radius:10px; padding:14px; }
-  .card.flag { border-color:var(--red); box-shadow: inset 4px 0 0 var(--red); }
-  .card h3 { margin:0 0 2px; font-size:16px; }
-  .meta { color:var(--muted); font-size:12px; margin-bottom:8px; }
-  .item { display:flex; justify-content:space-between; gap:8px; font-size:13px; padding:3px 0; border-bottom:1px dashed var(--line); }
-  .dept { color:var(--muted); font-size:12px; white-space:nowrap; }
-  .top { font-weight:600; }
-  .flagnote { background:#fdecea; color:var(--red); font-size:12px; padding:6px 8px; border-radius:6px; margin:8px 0; }
-  .nice { font-size:12px; color:var(--green); margin-top:8px; }
-  .reply { font-size:13px; font-style:italic; background:var(--paper); padding:8px; border-radius:6px; margin-top:8px; }
-  .empty { color:var(--muted); text-align:center; padding:60px 0; }
-  .err { color:var(--red); }
+  html { color-scheme: light; }
+  body { margin: 0; font: 400 16px/1.5 "Libre Franklin", system-ui, sans-serif; color: var(--ink);
+    background: var(--manila); font-variant-numeric: tabular-nums; }
+  ::selection { background: var(--air-blue); color: #fff; }
+  :focus-visible { outline: 3px solid var(--air-blue); outline-offset: 2px; }
+  h1, h2, h3 { margin: 0; line-height: 1.15; text-wrap: balance; }
+  code { font-family: ui-monospace, Menlo, monospace; font-size: .9em; }
+
+  .airmail { height: 12px; background: repeating-linear-gradient(135deg,
+    var(--air-red) 0 20px, var(--paper) 20px 30px, var(--air-blue) 30px 50px, var(--paper) 50px 60px); }
+
+  header.top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 24px;
+    padding: 24px clamp(16px, 4vw, 56px) 22px; border-bottom: 2px solid var(--ink); }
+  .brand h1 { font-weight: 900; font-size: 2.25rem; letter-spacing: -0.02em; text-transform: uppercase; }
+  .brand p { margin: 4px 0 0; color: var(--muted); font-size: 1.05rem; }
+  .engine { display: inline-block; margin-top: 10px; font-size: .85rem; font-weight: 800; letter-spacing: .06em;
+    text-transform: uppercase; color: var(--air-blue); border: 2px solid var(--air-blue); border-radius: 99px; padding: 2px 10px; }
+
+  /* Postmark: red ink cancelled straight onto the manila, ring + wavy cancel bars drawn in SVG. */
+  .post { display: flex; align-items: center; gap: 20px; flex-wrap: wrap; }
+  .postmark { position: relative; display: flex; align-items: center; color: var(--red-ink); transform: rotate(-3deg); }
+  .ring { position: relative; padding: 26px 68px 40px; text-align: center; }
+  .ring svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+  .ring .stamp-top { font-weight: 800; font-size: .8rem; letter-spacing: .18em; text-transform: uppercase; }
+  .ring .v { font-weight: 900; font-size: 4.5rem; line-height: .95; letter-spacing: -0.03em; }
+  .ring .l { font-weight: 800; font-size: .85rem; letter-spacing: .1em; text-transform: uppercase; }
+  .ring .m { font-size: .9rem; color: var(--muted); margin-top: 2px; }
+  .cancel { width: 90px; height: 70px; margin-left: -6px; flex: none; }
+  @media (max-width: 700px) { .cancel { display: none; } .ring .v { font-size: 3.25rem; } .ring { padding: 22px 46px 34px; } }
+
+  button { font: inherit; cursor: pointer; border-radius: var(--r); transition: background-color .18s ease-out, transform .1s ease-out; }
+  button:active { transform: translateY(1px); }
+  button:disabled { cursor: progress; opacity: .6; }
+  .primary { background: var(--air-blue); color: #fff; border: 0; font-weight: 800; font-size: 1.25rem; padding: 16px 26px; }
+  .primary:hover:not(:disabled) { background: var(--air-blue-dk); }
+  .secondary { background: transparent; color: var(--ink); border: 2px solid var(--ink); font-weight: 700; padding: 9px 14px; }
+  .secondary:hover { background: var(--manila-2); }
+
+  main { display: grid; grid-template-columns: minmax(300px, 360px) 1fr; gap: 32px; padding: 26px clamp(16px, 4vw, 56px) 40px; }
+  @media (max-width: 1100px) { main { grid-template-columns: 1fr; } }
+
+  .section-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 12px; margin-bottom: 12px; }
+  .section-head h2 { font-weight: 900; font-size: 1.35rem; text-transform: uppercase; letter-spacing: .01em; }
+  .note, .hint { color: var(--muted); font-size: 1rem; }
+  @media (max-width: 700px) { .manifest { flex-basis: 100%; } }
+
+  textarea { width: 100%; min-height: 300px; resize: vertical; font: 400 1rem/1.5 "Libre Franklin", sans-serif; color: var(--ink);
+    background: var(--paper); border: 1.5px solid var(--rule); border-radius: var(--r); padding: 12px; margin-top: 6px; }
+  textarea:focus-visible { border-color: var(--air-blue); }
+  textarea::placeholder { color: #6f6447; }
+  @media (max-width: 700px) { textarea { min-height: 180px; } }
+  .row { display: flex; gap: 10px; margin-top: 10px; flex-wrap: wrap; align-items: center; }
+
+  details.study { margin-top: 22px; border-top: 2px solid var(--ink); padding-top: 12px; }
+  details.study summary { font-weight: 800; text-transform: uppercase; cursor: pointer; }
+  .assume { display: grid; grid-template-columns: 1fr 110px; gap: 8px 12px; align-items: center; margin-top: 12px; }
+  .assume input { font: inherit; width: 100%; padding: 6px 8px; border: 1.5px solid var(--rule); border-radius: var(--r); background: var(--paper); color: var(--ink); }
+
+  .status { text-wrap: pretty; min-height: 1.5em; margin: 0 0 14px; font-weight: 700; font-size: 1.15rem; }
+  .status.err { color: var(--red-ink); }
+  .manifest { color: var(--muted); }
+  .manifest b { color: var(--ink); font-weight: 800; }
+
+  .frame { display: grid; grid-template-columns: repeat(4, 1fr); background: var(--wood); border: 3px solid var(--wood); border-radius: 4px 4px 0 0; padding: 3px; gap: 6px; }
+  @media (max-width: 700px) { .frame { grid-template-columns: repeat(2, 1fr); } }
+  .hole { background: var(--cubby); min-height: 220px; padding: 12px; display: flex; flex-direction: column; gap: 6px;
+    box-shadow: inset 0 12px 18px -8px rgba(70, 48, 15, .45); }
+  @media (max-width: 700px) { .hole { min-height: 120px; } }
+  .hole .lbl { align-self: flex-start; font-weight: 800; font-size: 1rem; letter-spacing: .03em; text-transform: uppercase; line-height: 1.2;
+    background: var(--ink); color: var(--manila); padding: 3px 8px; border-radius: 2px; }
+  .slip { background: var(--paper); border: 1px solid var(--rule); padding: 5px 8px; font-size: 1rem; line-height: 1.3;
+    box-shadow: 0 1px 2px rgba(70, 48, 15, .15); }
+  .slip .who { color: var(--muted); }
+  .slip.held { color: var(--red-ink); border-color: var(--air-red); font-weight: 600; }
+  .slip.held .who { color: var(--red-ink); }
+  .more { color: var(--muted); }
+  .hole .n { margin-top: auto; font-weight: 900; font-size: 2.5rem; line-height: 1; }
+  .hole.empty .n { color: var(--zero); }
+  .frame[aria-busy="true"] .hole { animation: sorting 1s ease-in-out infinite alternate; }
+  @keyframes sorting { to { background: var(--manila-2); } }
+
+  /* The tray bolts onto the foot of the wooden frame. */
+  .tray { background: var(--air-red); border: 3px solid var(--wood); border-top: 0; border-radius: 0 0 6px 6px; padding: 12px 14px 14px; }
+  .tray h3 { font-size: 1rem; font-weight: 900; letter-spacing: .06em; text-transform: uppercase; color: #fff; margin-bottom: 8px; }
+  .tray .env { background: var(--paper); padding: 8px 12px; border: 6px solid transparent;
+    border-image: repeating-linear-gradient(135deg, var(--air-red) 0 10px, var(--paper) 10px 15px, var(--air-blue) 15px 25px, var(--paper) 25px 30px) 6; }
+  .tray .env + .env { margin-top: 8px; }
+  .tray[hidden] { display: none; }
+
+  .orders { grid-column: 1 / -1; }
+  .dockets { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 18px; }
+  .docket { background: var(--paper); border: 1.5px solid var(--ink); padding: 0 0 14px; }
+  .docket header { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; border-bottom: 2px solid var(--ink);
+    padding: 10px 14px; background: var(--paper); }
+  .docket h3 { font-size: 1.35rem; font-weight: 900; }
+  .wo { font-weight: 800; font-size: .9rem; letter-spacing: .08em; color: var(--air-blue); }
+  .field { display: grid; grid-template-columns: 1fr auto; gap: 10px; padding: 5px 14px; align-items: baseline; border-bottom: 1px solid #e6dcc4; }
+  .field .k { color: var(--muted); }
+  .items { padding: 2px 0; }
+  .item .top { font-weight: 800; }
+  .item .dept { color: var(--muted); white-space: nowrap; }
+  .star { width: 13px; height: 13px; fill: var(--air-red); margin-right: 5px; vertical-align: -1px; }
+  .nice { padding: 6px 14px 0; }
+  .nice b, .reply b { font-weight: 800; }
+  .reply { margin: 10px 14px 0; padding: 10px 12px; background: var(--manila); border: 1px dashed var(--rule); }
+  .reply b { display: block; font-size: .85rem; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+  .stamp { display: inline-block; margin: 10px 14px 4px; padding: 4px 10px; border: 3px double var(--air-red); color: var(--red-ink);
+    font-weight: 900; letter-spacing: .08em; text-transform: uppercase; transform: rotate(-4deg); }
+  .reason { padding: 4px 14px 6px; color: var(--red-ink); }
+  .docket.flag { border-color: var(--air-red); border-width: 2px; }
+  .empty-state { grid-column: 1 / -1; border: 2px dashed var(--rule); border-radius: var(--r); padding: 28px; text-align: center; color: var(--muted); }
+
+  footer { padding: 18px clamp(16px, 4vw, 56px) 28px; color: var(--muted); border-top: 1px solid var(--rule); }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation: none !important; transition: none !important; }
+  }
 </style>
 </head>
 <body>
-<header>
-  <h1>🎅 North Pole Mail Room</h1>
-  <p>Letters in, routed work orders out. Elves approve instead of transcribe.</p>
-  <span class="badge" id="engine">engine: …</span>
+<div class="airmail" aria-hidden="true"></div>
+<header class="top">
+  <div class="brand">
+    <h1>North Pole Mail Room</h1>
+    <p>Letters in. Routed workshop orders out.</p>
+    <span class="engine" id="engine">Engine: …</span>
+  </div>
+  <div class="post">
+    <div class="postmark" aria-live="polite">
+      <div class="ring">
+        <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+          <ellipse cx="50" cy="50" rx="49" ry="48" fill="none" stroke="currentColor" stroke-width="1.6" vector-effect="non-scaling-stroke"/>
+          <ellipse cx="50" cy="50" rx="47" ry="45" fill="none" stroke="currentColor" stroke-width="1" vector-effect="non-scaling-stroke"/>
+        </svg>
+        <div class="stamp-top">North Pole · Dec 2026</div>
+        <div class="v" id="s_season">–</div>
+        <div class="l">elf-hours saved this season</div>
+        <div class="m" id="s_math">&nbsp;</div>
+      </div>
+      <svg class="cancel" viewBox="0 0 90 70" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round">
+        <path d="M2 12 q11 -8 22 0 t22 0 t22 0 t20 0"/><path d="M2 27 q11 -8 22 0 t22 0 t22 0 t20 0"/>
+        <path d="M2 42 q11 -8 22 0 t22 0 t22 0 t20 0"/><path d="M2 57 q11 -8 22 0 t22 0 t22 0 t20 0"/>
+      </svg>
+    </div>
+    <button class="primary" id="run">Sort the mail</button>
+  </div>
 </header>
+
 <main>
-  <section class="panel">
-    <h2>Incoming letters</h2>
-    <textarea id="letters" placeholder="Paste letters here. Separate letters with a line containing only ---"></textarea>
+  <section aria-labelledby="sack-h">
+    <div class="section-head"><h2 id="sack-h">Incoming sack</h2></div>
+    <label class="hint" for="letters">Paste letters to Santa. Put a line with only <code>---</code> between letters.</label>
+    <textarea id="letters" placeholder="Dear Santa, my name is…"></textarea>
     <div class="row">
-      <button class="ghost" id="load">Load sample sack</button>
-      <button class="primary" id="run">Sort the mail ✨</button>
+      <button class="secondary" id="load">Load the sample sack</button>
     </div>
-    <div class="hint">Separate letters with a line containing only <code>---</code></div>
-    <h2 style="margin-top:20px">Time-study assumptions</h2>
-    <div class="assume">
-      <label for="a_letters">Letters per season</label><input id="a_letters" type="number" min="0">
-      <label for="a_manual">Manual minutes / letter</label><input id="a_manual" type="number" step="0.5" min="0">
-      <label for="a_ai">Elf review minutes / letter (with AI)</label><input id="a_ai" type="number" step="0.5" min="0">
-    </div>
-    <div class="hint">Manual = read, decode handwriting, log each item, route to a workshop, write a reply.</div>
+    <details class="study">
+      <summary>The time study</summary>
+      <div class="assume">
+        <label for="a_letters">Letters per season</label><input id="a_letters" type="number" min="0">
+        <label for="a_manual">Minutes per letter, by hand</label><input id="a_manual" type="number" step="0.5" min="0">
+        <label for="a_ai">Minutes per letter, elf review</label><input id="a_ai" type="number" step="0.5" min="0">
+      </div>
+      <p class="hint">By hand, an elf reads the letter, decodes the handwriting, logs every gift, routes it to a workshop and writes a reply. With the Mail Room, they just check the work order.</p>
+    </details>
   </section>
-  <section>
-    <div class="stats">
-      <div class="stat hero"><div class="v" id="s_season">–</div><div class="l">elf-hours saved per season</div></div>
-      <div class="stat"><div class="v" id="s_letters">–</div><div class="l">letters sorted</div></div>
-      <div class="stat"><div class="v" id="s_items">–</div><div class="l">gifts routed</div></div>
-      <div class="stat"><div class="v" id="s_flag">–</div><div class="l">sent to a human elf</div></div>
+
+  <section aria-labelledby="frame-h">
+    <div class="section-head">
+      <h2 id="frame-h">Workshop pigeonholes</h2>
+      <span class="manifest"><b id="s_letters">0</b> letters · <b id="s_items">0</b> gifts · <b id="s_flag">0</b> held</span>
     </div>
-    <div class="panel"><h2>Workshop load</h2><div class="bars" id="bars"><div class="empty" style="grid-column:1/-1;padding:10px 0">Run a batch to see routing.</div></div></div>
-    <div class="cards" id="cards"></div>
+    <p class="status" id="status" role="status">The letter mountain stands undefeated. I&nbsp;must sort you.</p>
+    <div class="frame" id="bars"></div>
+    <div class="tray" id="tray" hidden>
+      <h3>Held for a human elf</h3>
+      <div id="tray_list"></div>
+    </div>
+  </section>
+
+  <section class="orders" aria-labelledby="orders-h">
+    <div class="section-head"><h2 id="orders-h">Work orders</h2><span class="note">One docket per letter, with Santa's reply drafted</span></div>
+    <div class="dockets" id="cards">
+      <div class="empty-state">No work orders yet. Load the sample sack, then sort the mail.</div>
+    </div>
   </section>
 </main>
+<footer>Now I have a sorting machine. Ho-ho-ho.</footer>
+
 <script>
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const STAR = '<svg class="star" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l3 6.9 7.5.7-5.7 5 1.7 7.4L12 18.3 5.5 22l1.7-7.4-5.7-5 7.5-.7z"/></svg>';
+const SLIPS_SHOWN = 4;
 let config = null;
 
-async function init() {
-  config = await (await fetch("/api/config")).json();
-  $("engine").textContent = config.engine === "claude" ? "engine: Claude AI" : "engine: offline demo rules";
-  $("a_letters").value = config.assumptions.letters_per_season;
-  $("a_manual").value = config.assumptions.manual_minutes_per_letter;
-  $("a_ai").value = config.assumptions.ai_review_minutes_per_letter;
-}
+const engineLabel = (e) => e === "claude" ? "Engine: Claude AI" : "Engine: offline rules";
+const plural = (n, word) => `${n} ${word}${n === 1 ? "" : "s"}`;
 
 function assumptions() {
   return {
@@ -104,12 +227,52 @@ function assumptions() {
   };
 }
 
-$("load").onclick = () => { $("letters").value = config.samples.join("\n---\n"); };
+// Same formula as triage.summarize, so the postmark tracks the time study live.
+function updatePostmark() {
+  const a = assumptions();
+  const saved = a.manual_minutes_per_letter - a.ai_review_minutes_per_letter;
+  $("s_season").textContent = Math.round(a.letters_per_season * saved / 60).toLocaleString();
+  $("s_math").textContent = `${a.letters_per_season.toLocaleString()} letters × ${saved} min saved each`;
+}
+
+function renderFrame(byDept = {}, slips = {}) {
+  $("bars").innerHTML = config.departments.map(d => {
+    const n = byDept[d] || 0, list = slips[d] || [];
+    const shown = list.slice(0, SLIPS_SHOWN).map(s =>
+      `<div class="slip ${s.held ? "held" : ""}">${esc(s.item)} <span class="who">· ${esc(s.child)}${s.held ? " (held)" : ""}</span></div>`).join("");
+    const more = list.length > SLIPS_SHOWN ? `<div class="more">+${list.length - SLIPS_SHOWN} more</div>` : "";
+    return `<div class="hole ${n ? "" : "empty"}"><span class="lbl">${esc(d)}</span>${shown}${more}<div class="n" aria-label="${plural(n, "gift")}">${n}</div></div>`;
+  }).join("");
+}
+
+async function init() {
+  config = await (await fetch("/api/config")).json();
+  $("engine").textContent = engineLabel(config.engine);
+  $("a_letters").value = config.assumptions.letters_per_season;
+  $("a_manual").value = config.assumptions.manual_minutes_per_letter;
+  $("a_ai").value = config.assumptions.ai_review_minutes_per_letter;
+  updatePostmark();
+  renderFrame();
+}
+
+["a_letters", "a_manual", "a_ai"].forEach(id => $(id).addEventListener("input", updatePostmark));
+
+$("load").onclick = () => {
+  $("letters").value = config.samples.join("\n---\n");
+  setStatus(`Welcome to the party, pal. ${plural(config.samples.length, "letter")} in the sack.`);
+};
+
+function setStatus(text, isError = false) {
+  $("status").textContent = text;
+  $("status").classList.toggle("err", isError);
+}
 
 $("run").onclick = async () => {
   const letters = $("letters").value.split(/^\s*---\s*$/m).map(s => s.trim()).filter(Boolean);
-  if (!letters.length) { $("cards").innerHTML = '<div class="empty">Paste a letter or load the sample sack first.</div>'; return; }
-  $("run").disabled = true; $("run").textContent = "Elves reading…";
+  if (!letters.length) { setStatus("The sack is empty. Load the sample sack or paste a letter first.", true); $("letters").focus(); return; }
+  $("run").disabled = true; $("run").textContent = "Training montage…";
+  $("bars").setAttribute("aria-busy", "true");
+  setStatus(`Sorting ${plural(letters.length, "letter")}…`);
   try {
     const res = await fetch("/api/triage", { method: "POST", headers: {"Content-Type": "application/json"},
       body: JSON.stringify({ letters, assumptions: assumptions() }) });
@@ -117,33 +280,44 @@ $("run").onclick = async () => {
     if (!res.ok) throw new Error(data.error || res.statusText);
     render(data);
   } catch (e) {
-    $("cards").innerHTML = `<div class="empty err">Error: ${esc(e.message)}</div>`;
+    setStatus(`The sort failed: ${e.message}. Check that the server is running, then sort again.`, true);
   } finally {
-    $("run").disabled = false; $("run").textContent = "Sort the mail ✨";
+    $("bars").removeAttribute("aria-busy");
+    $("run").disabled = false; $("run").textContent = "Sort the mail";
   }
 };
 
 function render({ results, summary, engine }) {
-  $("engine").textContent = engine === "claude" ? "engine: Claude AI" : "engine: offline demo rules";
+  $("engine").textContent = engineLabel(engine);
   $("s_season").textContent = summary.hours_saved_per_season.toLocaleString();
   $("s_letters").textContent = summary.letters;
   $("s_items").textContent = summary.items;
   $("s_flag").textContent = summary.flagged_for_human;
-  const max = Math.max(1, ...Object.values(summary.by_department));
-  $("bars").innerHTML = Object.entries(summary.by_department).map(([d, n]) =>
-    `<div>${esc(d)}</div><div><div class="bar" style="width:${(n / max) * 100}%"></div></div><div>${n}</div>`).join("");
-  $("cards").innerHTML = results.map(r => `
-    <div class="card ${r.needs_human_elf ? "flag" : ""}">
-      <h3>${esc(r.child_name)}</h3>
-      <div class="meta">${r.age ? esc(r.age) + " yrs" : "age ?"}${r.location ? " · " + esc(r.location) : ""}</div>
-      ${r.needs_human_elf ? `<div class="flagnote">⚑ Human elf: ${esc(r.human_elf_reason)}</div>` : ""}
-      ${r.wishlist.map(w => `<div class="item"><span class="${w.priority === "top" ? "top" : ""}">${w.priority === "top" ? "★ " : ""}${esc(w.item)}</span><span class="dept">${esc(w.department)}</span></div>`).join("") || '<div class="meta">No items found</div>'}
-      ${r.nice_evidence.length ? `<div class="nice">✓ Nice list: ${r.nice_evidence.map(esc).join("; ")}</div>` : ""}
-      <div class="reply">${esc(r.reply_draft)}</div>
-    </div>`).join("");
+
+  const slips = {};
+  results.forEach(r => r.wishlist.forEach(w =>
+    (slips[w.department] ||= []).push({ item: w.item, child: r.child_name, held: r.needs_human_elf })));
+  renderFrame(summary.by_department, slips);
+
+  const held = results.filter(r => r.needs_human_elf);
+  $("tray").hidden = !held.length;
+  $("tray_list").innerHTML = held.map(r => `<div class="env"><b>${esc(r.child_name)}</b>: ${esc(r.human_elf_reason)}</div>`).join("");
+
+  setStatus(`Yippee-ki-yay. ${plural(summary.letters, "letter")} sorted, ${plural(summary.items, "gift")} routed` +
+    (held.length ? `, ${held.length} held for a human elf.` : "."));
+
+  $("cards").innerHTML = results.map((r, i) => `
+    <article class="docket ${r.needs_human_elf ? "flag" : ""}">
+      <header><h3>${esc(r.child_name)}</h3><span class="wo">WO-${String(i + 1).padStart(4, "0")}</span></header>
+      <div class="field"><span class="k">${r.age ? esc(r.age) + " years old" : "Age unknown"}</span><span class="k">${esc(r.location)}</span></div>
+      ${r.needs_human_elf ? `<div class="stamp">Held for a human elf</div><div class="reason">${esc(r.human_elf_reason)}</div>` : ""}
+      <div class="items">${r.wishlist.map(w => `<div class="field item"><span class="${w.priority === "top" ? "top" : ""}">${w.priority === "top" ? STAR : ""}${esc(w.item)}</span><span class="dept">${esc(w.department)}</span></div>`).join("") || '<div class="field"><span class="k">No gifts found in this letter.</span></div>'}</div>
+      ${r.nice_evidence.length ? `<div class="nice"><b>Nice list:</b> ${r.nice_evidence.map(esc).join("; ")}</div>` : ""}
+      <div class="reply"><b>Santa's reply</b>${esc(r.reply_draft)}</div>
+    </article>`).join("");
 }
 
-init();
+init().catch(e => setStatus(`Could not reach the Mail Room server: ${e.message}`, true));
 </script>
 </body>
 </html>

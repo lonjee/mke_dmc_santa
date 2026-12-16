@@ -27,6 +27,12 @@ class Handler(BaseHTTPRequestHandler):
     def do_GET(self):
         if self.path in ("/", "/index.html"):
             self._send(200, (STATIC / "index.html").read_bytes(), "text/html; charset=utf-8")
+        elif self.path.startswith("/fonts/"):
+            font = STATIC / "fonts" / Path(self.path).name  # .name strips any ../ traversal
+            if font.suffix == ".woff2" and font.is_file():
+                self._send(200, font.read_bytes(), "font/woff2")
+            else:
+                self._json(404, {"error": "not found"})
         elif self.path == "/api/config":
             self._json(200, {
                 "samples": SAMPLE_LETTERS,
