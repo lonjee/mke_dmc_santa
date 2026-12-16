@@ -15,6 +15,9 @@ colors:
   red-ink: "#9e231c"
   wood: "#6b4f2a"
   zero: "#6f5b34"
+  evergreen: "#1f6b45"
+  evergreen-lt: "#2f8a57"
+  gold: "#f2c14e"
 typography:
   display:
     fontFamily: "Libre Franklin, system-ui, sans-serif"
@@ -128,7 +131,11 @@ The interface is the back room of a post office at peak season: a manila counter
 
 The world refuses the white KPI-card analytics dashboard with a Santa hat pasted on. Holiday spirit comes from the airmail material (chevron stripes, postmarks, double-ruled rubber stamps) and the copy voice, not from snowflakes, clip-art, or seasonal stock imagery. No raster assets ship; every mark is CSS or inline SVG. Movie callbacks (Rocky IV, Die Hard) live in copy only.
 
-Motion is deliberately minimal for now: a busy pulse on the cubbies while sorting and short button transitions. Holiday animation is deferred to a later pass; `prefers-reduced-motion` disables all animation and transition.
+Motion is spent on one moment, the sort, plus ambient header snow.
+- **Snow:** two tiled flake layers drift down the header only (CSS keyframes, linear, 11s and 16s). Never over data.
+- **The sort:** letters fly from the Sort button into their pigeonholes, staggered 110ms (Web Animations API, 560ms, `cubic-bezier(0.77, 0, 0.175, 1)`). Each slip settles in (220ms, `cubic-bezier(0.23, 1, 0.32, 1)`) and the cubby count ticks up. Then the postmark stamps down (260ms ease-out) and the dockets deal in (260ms, 50ms stagger). The Sort button reads "Training montage…" until the sequence ends.
+- **Finale:** one snow-and-confetti burst over the frame per sort (about 1.3s ease-out), with the "Yippee-ki-yay" status.
+- **Reduced motion:** snow stops; slips and dockets fade in without moving; no flights, no burst. CSS animations and transitions are off.
 
 **Key Characteristics:**
 - Manila ground, ink-navy type, airmail red and blue as the only accents.
@@ -160,8 +167,13 @@ A warm paper palette of manila and wood, set off by the two airmail inks: blue f
 - **Wood** (#6b4f2a): the pigeonhole frame and the tray's bolt-on border.
 - **Empty Count** (#6f5b34): the count in an empty cubby (large text only; 3.8:1 on Cubby).
 
+### Festive (illustration only)
+- **Evergreen** (#1f6b45) and **Evergreen Light** (#2f8a57): the garland over the pigeonhole frame and stamp art.
+- **Gold** (#f2c14e): stars, ribbons and ornament caps in stamp art; confetti.
+These, plus Airmail Red berries and ornaments, live only inside illustrations (garland, postage stamps, snow, the finale burst). They never carry UI meaning.
+
 ### Named Rules
-**The Two Inks Rule.** Blue means "do this"; red means "a person must look". Never use red for a decorative accent or blue for a warning.
+**The Two Inks Rule.** Blue means "do this"; red means "a person must look". Never use red for a decorative UI accent or blue for a warning. Exception: inside festive illustrations (garland berries, stamp art, confetti), red is just a holiday color and never signals state.
 
 **The Red Text Rule.** Red type on light ground is always Postmark Red Ink (#9e231c, 5.7:1 on Manila); Airmail Red is for fills, borders and stripes. White text sits on Airmail Red (5.3:1).
 
@@ -251,7 +263,7 @@ Paper card, 1.5px Ink Navy border, no radius. Header row: child name in Title we
 - **Do** keep every number tabular and heavy (900) when it is a count or the headline figure.
 - **Do** build new holiday or post-office marks from CSS gradients and inline SVG in the two inks, like the airmail stripe, postmark and rubber stamp.
 - **Do** keep movie callbacks in copy ("Training montage…", "Welcome to the party, pal", "Yippee-ki-yay").
-- **Do** wrap any new animation in the existing `prefers-reduced-motion: reduce` kill switch.
+- **Do** give every new animation a reduced-motion variant: CSS goes under the `prefers-reduced-motion: reduce` block, and JS checks `REDUCE.matches` (opacity only, no movement).
 
 ### Don't:
 - **Don't** use white KPI cards, drop-shadow elevation, or hover lift; the only shadows are the cubby recess and slip lift.
