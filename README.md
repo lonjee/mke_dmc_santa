@@ -29,7 +29,7 @@ And Santa still personally reads every letter flagged ⚑, because those are the
 ## Run it
 
 ```bash
-python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
+python3 -m venv .venv && .venv/bin/pip install -r requirements-dev.txt
 .venv/bin/python app.py          # http://localhost:8765
 ```
 
@@ -40,6 +40,11 @@ Then click **Load sample sack** → **Sort the mail ✨**.
   `ant auth login` (or set `ANTHROPIC_API_KEY`).
 - **Offline demo rules**: used when there are no credentials, or when `NORTH_POLE_DEMO=1` is set, so the demo works with no Wi-Fi.
   If a Claude call fails, that letter falls back to the rules and gets flagged for a human.
+
+## Deploy to Heroku
+
+`Procfile`, `.python-version` and `requirements.txt` are ready. After `heroku create` and `git push heroku main`,
+the app runs in offline demo mode. Turn on Claude with `heroku config:set ANTHROPIC_API_KEY=...`.
 
 ## Tests
 

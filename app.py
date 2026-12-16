@@ -60,9 +60,11 @@ class Handler(BaseHTTPRequestHandler):
 
 def main() -> None:
     port = int(os.environ.get("PORT", 8765))
-    server = ThreadingHTTPServer(("127.0.0.1", port), Handler)
+    # Heroku (DYNO is set) routes traffic from outside the dyno; locally stay on loopback.
+    host = os.environ.get("HOST", "0.0.0.0" if "DYNO" in os.environ else "127.0.0.1")
+    server = ThreadingHTTPServer((host, port), Handler)
     mode = "Claude" if has_claude_credentials() else "demo (offline rules)"
-    print(f"North Pole Mail Room on http://localhost:{port}  engine: {mode}")
+    print(f"North Pole Mail Room on http://localhost:{port}  engine: {mode}", flush=True)
     server.serve_forever()
 
 
