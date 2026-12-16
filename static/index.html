@@ -260,7 +260,7 @@ const STAR = '<svg class="star" viewBox="0 0 24 24" aria-hidden="true"><path d="
 const SLIPS_SHOWN = 4;
 let config = null;
 
-const engineLabel = (e) => e === "claude" ? "Engine: Claude AI" : "Engine: offline rules";
+const engineLabel = (e) => ({ claude: "Engine: Claude AI", gemini: "Engine: Gemini AI" })[e] || "Engine: offline rules";
 const plural = (n, word) => `${n} ${word}${n === 1 ? "" : "s"}`;
 
 function assumptions() {
