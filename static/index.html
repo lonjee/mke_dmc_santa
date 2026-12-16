@@ -46,9 +46,10 @@
   .ring .stamp-top { font-weight: 800; font-size: .8rem; letter-spacing: .18em; text-transform: uppercase; }
   .ring .v { font-weight: 900; font-size: 4.5rem; line-height: .95; letter-spacing: -0.03em; }
   .ring .l { font-weight: 800; font-size: .85rem; letter-spacing: .1em; text-transform: uppercase; }
-  .ring .m { font-size: .9rem; color: var(--muted); margin-top: 2px; }
+  .ring .m { text-wrap: balance; font-size: .9rem; color: var(--muted); margin-top: 2px; }
   .cancel { width: 90px; height: 70px; margin-left: -6px; flex: none; }
-  @media (max-width: 700px) { .cancel { display: none; } .ring .v { font-size: 3.25rem; } .ring { padding: 22px 46px 34px; } }
+  @media (max-width: 700px) { .cancel { display: none; } .ring .v { font-size: 3.25rem; } .ring { padding: 30px 52px 44px; }
+    .ring .stamp-top { font-size: .7rem; letter-spacing: .12em; } .ring .l { font-size: .7rem; letter-spacing: .04em; white-space: nowrap; } .ring .m { font-size: .78rem; } }
 
   button { font: inherit; cursor: pointer; border-radius: var(--r); transition: background-color .18s ease-out, transform .1s ease-out; }
   button:active { transform: translateY(1px); }
@@ -83,12 +84,12 @@
   .manifest { color: var(--muted); }
   .manifest b { color: var(--ink); font-weight: 800; }
 
-  .frame { display: grid; grid-template-columns: repeat(4, 1fr); background: var(--wood); border: 3px solid var(--wood); border-radius: 4px 4px 0 0; padding: 3px; gap: 6px; }
-  @media (max-width: 700px) { .frame { grid-template-columns: repeat(2, 1fr); } }
+  .frame { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); background: var(--wood); border: 3px solid var(--wood); border-radius: 4px 4px 0 0; padding: 3px; gap: 6px; }
+  @media (max-width: 700px) { .frame { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
   .hole { background: var(--cubby); min-height: 220px; padding: 12px; display: flex; flex-direction: column; gap: 6px;
     box-shadow: inset 0 12px 18px -8px rgba(70, 48, 15, .45); }
   @media (max-width: 700px) { .hole { min-height: 120px; } }
-  .hole .lbl { align-self: flex-start; font-weight: 800; font-size: 1rem; letter-spacing: .03em; text-transform: uppercase; line-height: 1.2;
+  .hole .lbl { align-self: stretch; display: flex; align-items: center; min-height: 3.1em; text-wrap: balance; font-weight: 800; font-size: .95rem; letter-spacing: .02em; text-transform: uppercase; line-height: 1.2;
     background: var(--ink); color: var(--manila); padding: 3px 8px; border-radius: 2px; }
   .slip { background: var(--paper); border: 1px solid var(--rule); padding: 5px 8px; font-size: 1rem; line-height: 1.3;
     box-shadow: 0 1px 2px rgba(70, 48, 15, .15); }
